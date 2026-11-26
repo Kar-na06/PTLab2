@@ -1,10 +1,11 @@
-from django.shortcuts import render
+from django.shortcuts import render, redirect, get_object_or_404
 from django.http import HttpResponse
 from django.views.generic.edit import CreateView
+from django.views.decorators.http import require_POST
 
-from .models import Product, Purchase
+from .models import Product, Purchase, Cart, CartItem
 
-# Create your views here.
+
 def index(request):
     products = Product.objects.all()
     context = {'products': products}
@@ -19,3 +20,42 @@ class PurchaseCreate(CreateView):
         self.object = form.save()
         return HttpResponse(f'Спасибо за покупку, {self.object.person}!')
 
+
+def get_cart(request):
+    cart_id = request.session.get('cart_id')
+    if cart_id is None:
+        cart = Cart.objects.create()
+        request.session['cart_id'] = cart.id
+    else:
+        cart = get_object_or_404(Cart, pk=cart_id)
+    return cart
+
+
+def cart_detail(request):
+    cart = get_cart(request)
+    items = cart.items.select_related('product').all()
+    context = {
+        'cart': cart,
+        'items': items,
+        'total_quantity': cart.total_quantity,
+        'total_price': cart.total_price,
+    }
+    return render(request, 'shop/cart.html', context)
+
+
+@require_POST
+def add_to_cart(request, product_id):
+    cart = get_cart(request)
+    product = get_object_or_404(Product, pk=product_id)
+    item, created = CartItem.objects.get_or_create(cart=cart, product=product)
+    if not created:
+        item.quantity += 1
+        item.save()
+    return redirect('cart')
+
+
+@require_POST
+def remove_from_cart(request, product_id):
+    cart = get_cart(request)
+    CartItem.objects.filter(cart=cart, product_id=product_id).delete()
+    return redirect('cart')

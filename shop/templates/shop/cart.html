@@ -1,0 +1,40 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Корзина</title>
+</head>
+<body>
+    <div>
+        <h3>Корзина</h3>
+        <p><a href="/">К списку товаров</a></p>
+        <p>Общее количество товаров: <b>{{ total_quantity }}</b></p>
+        <p>Общая стоимость: <b>{{ total_price }}</b></p>
+        <table>
+            <tr>
+                <td><p>Наименование</p></td>
+                <td><p>Цена</p></td>
+                <td><p>Количество</p></td>
+                <td><p>Сумма</p></td>
+                <td></td>
+            </tr>
+            {% for item in items %}
+                <tr>
+                    <td><p>{{ item.product.name }}</p></td>
+                    <td><p>{{ item.product.price }}</p></td>
+                    <td><p>{{ item.quantity }}</p></td>
+                    <td><p>{{ item.line_total }}</p></td>
+                    <td>
+                        <form method="post" action="/cart/remove/{{ item.product.id }}/">
+                            {% csrf_token %}
+                            <input type="submit" value="Убрать" />
+                        </form>
+                    </td>
+                </tr>
+            {% empty %}
+                <tr><td><p>Корзина пуста</p></td></tr>
+            {% endfor %}
+        </table>
+    </div>
+</body>
+</html>
