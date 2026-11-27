@@ -23,11 +23,10 @@ class PurchaseCreate(CreateView):
 
 def get_cart(request):
     cart_id = request.session.get('cart_id')
-    if cart_id is None:
+    cart = Cart.objects.filter(pk=cart_id).first() if cart_id else None
+    if cart is None:
         cart = Cart.objects.create()
         request.session['cart_id'] = cart.id
-    else:
-        cart = get_object_or_404(Cart, pk=cart_id)
     return cart
 
 
