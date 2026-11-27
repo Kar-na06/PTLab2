@@ -50,7 +50,7 @@ def add_to_cart(request, product_id):
     if not created:
         item.quantity += 1
         item.save()
-    return redirect('cart')
+    return redirect('index')
 
 
 @require_POST
@@ -60,15 +60,22 @@ def remove_from_cart(request, product_id):
     return redirect('cart')
 
 
-@require_POST
 def checkout(request):
     cart = get_cart(request)
-    person = request.POST.get('person', '').strip()
-    address = request.POST.get('address', '').strip()
-    total = cart.total_quantity
-    for item in cart.items.select_related('product').all():
-        Purchase.objects.create(product=item.product, person=person,
-                                address=address, quantity=item.quantity)
-    cart.items.all().delete()
-    context = {'person': person, 'total': total}
-    return render(request, 'shop/checkout.html', context)
+    if request.method == "POST":
+        person = request.POST.get('person', '').strip()
+        address = request.POST.get('address', '').strip()
+        total = cart.total_quantity
+        for item in cart.items.select_related('product').all():
+            Purchase.objects.create(product=item.product, person=person,
+                                    address=address, quantity=item.quantity)
+        cart.items.all().delete()
+        context = {'person': person, 'total': total}
+        return render(request, 'shop/checkout.html', context)
+
+    context = {
+        'items': cart.items.select_related('product').all(),
+        'total_quantity': cart.total_quantity,
+        'total_price': cart.total_price,
+    }
+    return render(request, 'shop/checkout_form.html', context)

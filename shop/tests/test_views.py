@@ -33,6 +33,10 @@ class CartViewTestCase(TestCase):
         response = self.client.get('/cart/')
         self.assertEqual(response.context['total_quantity'], 0)
 
+    def test_add_to_cart_returns_to_product_list(self):
+        response = self.client.post(f'/cart/add/{self.wine.id}/')
+        self.assertRedirects(response, '/')
+
 
 class CheckoutViewTestCase(TestCase):
     def setUp(self):
@@ -59,3 +63,9 @@ class CheckoutViewTestCase(TestCase):
         # cart is emptied after checkout
         cart_page = self.client.get('/cart/')
         self.assertEqual(cart_page.context['total_quantity'], 0)
+
+    def test_checkout_get_shows_separate_form_page(self):
+        self.client.post(f'/cart/add/{self.vodka.id}/')
+        response = self.client.get('/cart/checkout/')
+        self.assertEqual(response.status_code, 200)
+        self.assertTemplateUsed(response, 'shop/checkout_form.html')

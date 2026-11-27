@@ -1,0 +1,41 @@
+<!DOCTYPE html>
+<html>
+<head>
+    <meta name="viewport" content="width=device-width" />
+    <title>Оформление заказа</title>
+</head>
+<body>
+    <div>
+        <h3>Оформление заказа</h3>
+        <p><a href="/cart/">Назад в корзину</a></p>
+        <table>
+            <tr>
+                <td><p>Наименование</p></td>
+                <td><p>Цена</p></td>
+                <td><p>Количество</p></td>
+                <td><p>Сумма</p></td>
+            </tr>
+            {% for item in items %}
+                <tr>
+                    <td><p>{{ item.product.name }}</p></td>
+                    <td><p>{{ item.product.price }}</p></td>
+                    <td><p>{{ item.quantity }}</p></td>
+                    <td><p>{{ item.line_total }}</p></td>
+                </tr>
+            {% empty %}
+                <tr><td><p>Корзина пуста</p></td></tr>
+            {% endfor %}
+        </table>
+        <p>Общее количество товаров: <b>{{ total_quantity }}</b></p>
+        <p>Общая стоимость: <b>{{ total_price }}</b></p>
+        {% if items %}
+            <form method="post" action="/cart/checkout/">
+                {% csrf_token %}
+                <p><label>ФИО: <input type="text" name="person" required /></label></p>
+                <p><label>Адрес: <input type="text" name="address" required /></label></p>
+                <p><input type="submit" value="Купить" /></p>
+            </form>
+        {% endif %}
+    </div>
+</body>
+</html>
