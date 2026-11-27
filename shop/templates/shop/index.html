@@ -13,13 +13,11 @@
                 <td><p>Наименование</p></td>
                 <td><p>Цена</p></td>
                 <td></td>
-                <td></td>
             </tr>
             {% for p in products %}
                 <tr>
                     <td><p>{{ p.name }}</p></td>
                     <td><p>{{ p.price }}</p></td>
-                    <td><p><a href="/buy/{{ p.id }}">Купить</a></p></td>
                     <td>
                         <form method="post" action="/cart/add/{{ p.id }}/">
                             {% csrf_token %}

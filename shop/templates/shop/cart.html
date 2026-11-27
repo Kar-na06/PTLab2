@@ -35,6 +35,14 @@
                 <tr><td><p>Корзина пуста</p></td></tr>
             {% endfor %}
         </table>
+        {% if items %}
+            <form method="post" action="/cart/checkout/">
+                {% csrf_token %}
+                <p>Введите свое имя: <input type="text" name="person" /></p>
+                <p>Введите адрес доставки: <input type="text" name="address" /></p>
+                <input type="submit" value="Купить" />
+            </form>
+        {% endif %}
     </div>
 </body>
 </html>

@@ -59,3 +59,17 @@ def remove_from_cart(request, product_id):
     cart = get_cart(request)
     CartItem.objects.filter(cart=cart, product_id=product_id).delete()
     return redirect('cart')
+
+
+@require_POST
+def checkout(request):
+    cart = get_cart(request)
+    person = request.POST.get('person', '').strip()
+    address = request.POST.get('address', '').strip()
+    total = cart.total_quantity
+    for item in cart.items.select_related('product').all():
+        Purchase.objects.create(product=item.product, person=person,
+                                address=address, quantity=item.quantity)
+    cart.items.all().delete()
+    context = {'person': person, 'total': total}
+    return render(request, 'shop/checkout.html', context)
